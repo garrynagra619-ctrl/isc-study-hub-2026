@@ -11,6 +11,22 @@
 <div class="layout"><aside class="sidebar panel"><b>Study map</b><div class="muted" style="font-size:12px">Choose a topic to open its notes.</div><div class="chapter-list" id="chapters"></div></aside>
 <section class="content panel" id="lesson"><div class="muted">Select a topic to begin.</div></section></div>
 <section class="panel hide" id="testPanel" style="margin-top:18px"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><h2 style="margin:0">Final practice test</h2><span class="timer" id="timer">60:00</span></div><p class="muted">Original practice questions · 60 minutes · submit to see your score.</p><div id="testQuestions"></div><button class="btn primary" id="submitTest">Submit test</button><div id="testResult"></div></section>
+
+<section class="panel" style="margin-top:18px" id="lastMinute">
+ <div class="brand">PDF COMPANION · LAST-MINUTE REVISION</div><h2>Physics Quest — rapid revision desk</h2>
+ <p class="muted">Integrated from your 22-page ISC Physics Quick Revision Quest PDF. These are revision notes and original practice questions, not claimed past-paper extracts.</p>
+ <h3>70-mark unit map (grouped weightages in the PDF)</h3>
+ <div class="formula">Electrostatics + Current Electricity — 14 marks<br>Magnetic Effects + EMI + AC — 16 marks<br>Electromagnetic Waves — 2 marks<br>Optics (Ray + Wave) — 18 marks<br>Dual Nature — 7 marks<br>Atoms + Nuclei — 6 marks<br>Electronic Devices — 7 marks</div>
+ <p class="muted">These are grouped unit weightages, not guaranteed chapter-wise marks. Confirm school-specific exclusions separately.</p>
+ <h3>Common constants</h3><div class="formula">ε₀ = 8.854 × 10⁻¹² F m⁻¹<br>μ₀ ≈ 4π × 10⁻⁷ T m A⁻¹<br>c = 3.0 × 10⁸ m s⁻¹<br>h = 6.626 × 10⁻³⁴ J s<br>e = 1.602 × 10⁻¹⁹ C<br>1 eV = 1.602 × 10⁻¹⁹ J<br>R = 1.097 × 10⁷ m⁻¹<br>1 u ≈ 931.5 MeV/c²</div>
+ <h3>Last 20-minute checklist</h3><div id="lastChecklist" class="q"></div>
+ <h3>25-question final challenge</h3><p class="muted">Tap one option per question. Instant feedback includes the reason. Score updates as you answer.</p><div id="pdfQuiz"></div><div class="note" id="pdfScore">0 / 25 answered · 0 correct</div>
+</section>
+<section class="panel" style="margin-top:18px" id="derivations">
+ <div class="brand">STEP-BY-STEP DERIVATION ROOM</div><h2>High-priority derivations</h2>
+ <p class="muted">Original teaching walkthroughs added as a supplement. Your PDF is a rapid revision guide; it does not itself contain full derivation write-ups.</p>
+ <div id="derivationList"></div>
+</section>
 <div class="footer">Syllabus reference: CISCE ISC Physics (861), Examination Year 2027. Unit weightages are grouped by CISCE; they are not guaranteed marks for an individual paper. Practice questions here are original, not labelled as past-paper questions. <br><a style="color:var(--cyan)" href="https://cisce.org/wp-content/uploads/2026/02/ISC-2027-Physics.pdf" target="_blank" rel="noopener">Open official CISCE syllabus PDF</a></div>
 </main>
 <script>
@@ -31,6 +47,48 @@ const topics=[
 {n:"Semiconductor Electronics",u:"Electronic Devices",c:"Semiconductors have conductivity between conductors and insulators. Doping creates n-type (electrons majority) or p-type (holes majority) material.",f:["Diode forward bias: p to +, n to −","I_C ≈ βI_B","Logic: AND=1 only if both inputs 1","OR=1 if at least one input 1"],d:"A p-n junction allows current much more readily in forward bias than reverse bias. A transistor can act as an amplifier or switch. Learn symbols and truth tables for the logic gates in your syllabus.",ex:"For a transistor with β=100 and base current 20 μA, collector current in active mode is approximately 2 mA.",m:["Majority carriers in n-type semiconductor are:","A p-n junction in forward bias has:"],a:[["Holes","Electrons","Protons","Neutrons"],1,"Donor doping supplies extra free electrons."],b:[["High resistance","Low resistance","No depletion region","Infinite current"],1,"Forward bias reduces the potential barrier and junction resistance."]]}
 ];
 let active=0,answered=0,correct=0,chosen={};const $=id=>document.getElementById(id);
+const lastChecks=["Write the main formula from every chapter without looking.","State the meaning and SI unit of every symbol.","Draw field lines, capacitor, Wheatstone bridge, magnetic force, transformer, ray diagrams, YDSE and p-n junction.","Distinguish lead/lag, series/parallel, real/virtual, forward/reverse bias, emission/absorption.","Solve at least one numerical from electrostatics, current electricity, magnetism, AC, optics, photoelectric effect and nuclei.","Check signs, units, powers of ten and significant figures."];
+const derivations=[
+{title:"Parallel-plate capacitor: C = ε₀A/d",steps:["Take two large parallel plates of area A with charges +Q and −Q, separated by distance d.","Surface charge density magnitude is σ = Q/A.","Neglecting edge effects, field between plates is E = σ/ε₀ = Q/(ε₀A).","Potential difference is V = Ed = Qd/(ε₀A).","Capacitance C = Q/V = ε₀A/d. With a dielectric K fully filling the gap, C = Kε₀A/d."],trap:"This assumes plate separation is small compared with plate dimensions; edge effects are neglected."},
+{title:"Drift current: I = neAvd",steps:["Let n be free-electron number density, A the wire cross-section and vd the magnitude of drift velocity.","In time Δt, electrons drift a distance vdΔt.","The volume crossing a section is A vd Δt; number of electrons is nA vd Δt.","Magnitude of charge crossing is ΔQ = neA vd Δt.","Divide by Δt: I = ΔQ/Δt = neAvd. Conventional current is opposite to electron drift."],trap:"Use magnitudes in I = neAvd; state the direction separately."},
+{title:"YDSE fringe width: β = λD/d",steps:["Two coherent slits S₁ and S₂ are separated by d; the screen is distance D away, with D much greater than d.","At a point a transverse distance y from the central axis, path difference Δ ≈ d sinθ ≈ dy/D (small-angle approximation).","For a bright fringe, Δ = mλ.","Thus y_m = mλD/d.","The separation between adjacent bright fringes is β = y_(m+1) − y_m = λD/d."],trap:"Fringe width increases with wavelength and screen distance, and decreases with slit separation."},
+{title:"Einstein photoelectric equation: Kmax = hν − φ",steps:["A single photon transfers energy hν to one electron.","A minimum energy φ (work function) is needed for the electron to escape the metal.","The remaining energy appears as maximum kinetic energy of the emitted electron.","Energy conservation gives hν = φ + Kmax.","At stopping potential V₀, Kmax = eV₀; therefore eV₀ = hν − φ."],trap:"Increasing intensity raises photoelectric current; at fixed frequency it does not raise Kmax."},
+{title:"Radioactive decay and half-life",steps:["The rate of decay is proportional to the number N of undecayed nuclei: −dN/dt = λN.","Separate variables: dN/N = −λdt.","Integrate from N₀ at t=0 to N at time t: ln(N/N₀) = −λt.","Therefore N = N₀e^(−λt).","At t = T½, N=N₀/2, so T½ = ln2/λ ≈ 0.693/λ."],trap:"After n half-lives, fraction remaining is (1/2)^n."}
+];
+const pdfMCQ=[
+["SI unit of electric field is?",["N C⁻¹","C N⁻¹","J C⁻¹","N m"],0,"Electric field E = F/q, so its SI unit is N C⁻¹."],
+["Work done along an equipotential path is:",["Maximum","Zero","Always negative","Infinite"],1,"Potential difference is zero, so W = qΔV = 0."],
+["4 μF and 6 μF in series give:",["10 μF","2.4 μF","5 μF","24 μF"],1,"Ceq = C₁C₂/(C₁+C₂) = 24/10 = 2.4 μF."],
+["If wire length doubles and area halves, resistance becomes:",["R/4","R/2","2R","4R"],3,"R ∝ L/A, so new resistance = 2L/(A/2) = 4R."],
+["Kirchhoff's junction rule follows conservation of:",["Energy","Charge","Momentum","Mass"],1,"Charge does not accumulate at an ideal junction; incoming current equals outgoing current."],
+["A charge moving parallel to uniform B experiences force:",["qvB","Zero","qB/v","Infinite"],1,"F = |q|vB sinθ; θ=0°, so force is zero."],
+["Field at centre of a circular coil is proportional to:",["Radius","1/current","Current","1/turns"],2,"For fixed radius and turns, B = μ₀NI/(2R), so B ∝ I."],
+["A diamagnetic substance is:",["Weakly repelled","Weakly attracted","Strongly attracted","Permanently magnetised"],0,"Diamagnetic response opposes the applied magnetic field weakly."],
+["Lenz's law is consistent with conservation of:",["Charge","Energy","Mass only","Momentum only"],1,"The induced effect opposes the change, preventing energy creation from nothing."],
+["Flux through a loop is maximum when B is:",["Parallel to plane","Perpendicular to plane","At 45° to normal","Zero"],1,"Φ = BA cosθ where θ is measured from the area normal."],
+["RMS current for peak I₀ is:",["I₀","I₀/2","I₀/√2","√2 I₀"],2,"For sinusoidal current, Irms = I₀/√2."],
+["In a pure inductor, current:",["Leads by 90°","Lags by 90°","Is in phase","Is zero"],1,"Inductor current lags the voltage by π/2."],
+["At series LCR resonance, impedance equals:",["R","XL+XC","Always zero","Infinity"],0,"At resonance XL=XC, net reactance is zero and Z=R."],
+["Which EM wave has shortest wavelength?",["Radio","Infrared","Ultraviolet","Gamma"],3,"Gamma rays have the highest frequency and shortest wavelength."],
+["Total internal reflection requires travel:",["Rarer to denser","Denser to rarer","In vacuum only","Along normal"],1,"Light must approach the boundary from the optically denser medium above the critical angle."],
+["A lens with f = −0.25 m has power:",["+4 D","−4 D","+0.25 D","−0.25 D"],1,"P=1/f with f in metres, so P=−4 D."],
+["YDSE fringe width is:",["dD/λ","λD/d","λd/D","D/(λd)"],1,"β=λD/d."],
+["Polarisation establishes that light is:",["Longitudinal","Transverse","Stationary","Mechanical"],1,"Only transverse waves can be polarised."],
+["Photoelectric maximum kinetic energy depends on:",["Intensity only","Frequency","Area only","Distance only"],1,"Kmax=hν−φ, so it depends on frequency."],
+["de Broglie wavelength is inversely proportional to:",["Momentum","Charge","Temperature only","Time"],0,"λ=h/p."],
+["Bohr atom emits a photon when electron:",["Moves to higher level","Moves to lower level","Stays in same orbit","Leaves nucleus"],1,"A downward transition releases energy as a photon."],
+["After three half-lives, fraction remaining is:",["1/2","1/4","1/8","1/16"],2,"Remaining fraction = (1/2)³ = 1/8."],
+["Binding energy is related to mass defect by:",["Δm/c²","Δmc²","Δmc","Δm²c"],1,"Einstein relation gives BE=Δmc²."],
+["Majority carriers in p-type semiconductor are:",["Electrons","Holes","Protons","Neutrons"],1,"Acceptor doping makes holes the majority carriers."],
+["In forward bias, a p-n junction depletion layer:",["Widens","Narrows","Always disappears","Becomes infinite"],1,"Forward bias lowers the potential barrier and narrows the depletion region."]
+];
+function renderExtra(){
+ $("lastChecklist").innerHTML=lastChecks.map((s,i)=>'<label style="display:block;margin:8px 0"><input type="checkbox" class="lastcheck"> '+s+'</label>').join("");
+ $("derivationList").innerHTML=derivations.map((d,i)=>'<details class="q"><summary><b>'+d.title+'</b></summary><ol>'+d.steps.map(s=>'<li>'+s+'</li>').join("")+'</ol><div class="note"><b>Exam trap:</b> '+d.trap+'</div></details>').join("");
+ let picks={};$("pdfQuiz").innerHTML=pdfMCQ.map((q,i)=>'<div class="q"><b>'+(i+1)+'. '+q[0]+'</b><div class="opts">'+q[1].map((o,j)=>'<button class="opt" data-pq="'+i+'" data-popt="'+j+'">'+String.fromCharCode(65+j)+'. '+o+'</button>').join("")+'</div><div class="feedback" id="pqfb'+i+'"></div></div>').join("");
+ $("pdfQuiz").querySelectorAll("button").forEach(b=>b.onclick=()=>{let i=+b.dataset.pq,j=+b.dataset.popt,q=pdfMCQ[i];if(picks[i]!==undefined)return;picks[i]=j;let ok=j===q[2];b.classList.add(ok?"correct":"wrong");b.parentElement.querySelectorAll("button").forEach(x=>{x.disabled=true;if(+x.dataset.popt===q[2])x.classList.add("correct")});$("pqfb"+i).textContent=(ok?"Correct. ":"Not correct. ")+q[3];let n=Object.keys(picks).length,score=Object.keys(picks).filter(k=>picks[k]===pdfMCQ[k][2]).length;$("pdfScore").textContent=n+" / 25 answered · "+score+" correct";});
+}
+
 function saved(){try{return JSON.parse(localStorage.getItem("physicsQuest")||"{}")}catch(e){return {}}}
 let store=saved();answered=store.answered||0;correct=store.correct||0;chosen=store.chosen||{};
 function updateStats(){$("answered").textContent=answered;$("accuracy").textContent=answered?Math.round(correct/answered*100)+"%":"—";$("progress").style.width=Math.min(100,answered/28*100)+"%";$("progressText").textContent=answered+" topic checks attempted · saved on this device."}
@@ -40,5 +98,5 @@ function drawLesson(){const t=topics[active];let h='<div class="brand">'+t.u.toU
 $("search").oninput=e=>drawList(e.target.value.toLowerCase());$("allBtn").onclick=()=>{$("search").value="";drawList();active=0;drawLesson()};
 let timerId=null,remaining=3600;
 function startTest(){const panel=$("testPanel");panel.classList.remove("hide");panel.scrollIntoView({behavior:"smooth"});remaining=3600;$("testResult").textContent="";const qs=topics.map((t,i)=>({q:t.m[0],opts:t.a[0][0],ans:t.a[0][1],why:t.a[0][2],i}));$("testQuestions").innerHTML=qs.map((q,n)=>'<div class="q testq"><b>'+(n+1)+'. '+q.q+'</b><div class="opts">'+q.opts.map((o,j)=>'<button class="opt" data-test="'+n+'" data-i="'+j+'">'+String.fromCharCode(65+j)+'. '+o+'</button>').join("")+'</div></div>').join("");let picks={};$("testQuestions").querySelectorAll("button").forEach(b=>b.onclick=()=>{picks[b.dataset.test]=+b.dataset.i;b.parentElement.querySelectorAll("button").forEach(x=>x.classList.toggle("active",x===b));b.style.borderColor="var(--cyan)"});$("submitTest").onclick=()=>{clearInterval(timerId);let score=qs.reduce((s,q,n)=>s+(picks[n]===q.ans?1:0),0);$("testResult").innerHTML='<h3>Score: '+score+' / '+qs.length+'</h3><p class="muted">Review the topics you missed and retry after revising.</p>';};clearInterval(timerId);timerId=setInterval(()=>{remaining--;let m=Math.floor(remaining/60),s=remaining%60;$("timer").textContent=String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");if(remaining<=0){clearInterval(timerId);$("submitTest").click()}},1000)}
-$("testBtn").onclick=startTest;$("topicCount").textContent=topics.length;drawList();drawLesson();updateStats();
+$("testBtn").onclick=startTest;$("topicCount").textContent=topics.length;drawList();drawLesson();updateStats();renderExtra();
 </script></body></html>
